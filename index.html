@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#10103a">
+<title>Strength and steps</title>
+<style>
+:root{--bg:#07070f;--card:#12122a;--field:#0b0b1c;--ink:#efedff;--mute:#a7a3cd;--line:#2b2956;--accent:#a78bfa;--deep:#6d28d9;
+--p1:#a78bfa;--p2:#7aa2ff;--p3:#d08bff;--p4:#f39ad8;--disp:'Avenir Next Condensed','Roboto Condensed',system-ui,sans-serif;--body:system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body)}
+main{max-width:640px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--disp);margin:0;text-wrap:balance;line-height:1.1}h1{font-size:2.1rem}h2{font-size:1.4rem}h3{font-size:1.15rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+p{margin:0}.mute{color:var(--mute);font-size:.92rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{border-left:3px solid var(--accent);padding-left:8px}
+.stats b{font:700 1.8rem var(--disp);font-variant-numeric:tabular-nums;display:block}
+input,select,button,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-width:0}
+button{cursor:pointer;font-weight:600}button.go{background:var(--accent);border-color:var(--accent);color:var(--card)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}label{display:flex;flex-direction:column;gap:3px;font-size:.9rem;color:var(--mute);flex:1 1 130px}label input{color:var(--ink);width:100%}
+.ex{display:grid;grid-template-columns:1fr 130px;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px}.ex small{display:block;color:var(--mute)}
+.check{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:1rem}.check input{width:22px;height:22px}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mute);font:11px var(--body)}
+details{border-left:4px solid var(--c);padding:4px 0 4px 10px}summary{cursor:pointer;font:700 1.15rem var(--disp)}details ul{margin:6px 0;padding-left:18px}
+#status{min-height:1.2em}
+html{background:var(--bg)}
+body{background:radial-gradient(120% 420px at 50% 0,#2a1463 0,#10103a 45%,var(--bg) 100%) no-repeat var(--bg)}
+header h1{font-size:2.5rem;letter-spacing:.01em;background:linear-gradient(90deg,#fff,#c4b5fd 60%,#8b9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+section{background:linear-gradient(160deg,#17163a,var(--card) 55%,#0e0e22);border-radius:18px;box-shadow:0 10px 30px #0007;gap:12px}
+input,select,button{background:var(--field);border-radius:12px;min-height:44px}
+input:focus,select:focus{border-color:var(--accent)}
+button.go{background:linear-gradient(90deg,var(--deep),#4338ca);border:0;color:#fff;box-shadow:0 6px 18px #6d28d955}
+input[type=checkbox]{accent-color:var(--deep);min-height:0}input[type=file]::file-selector-button{background:var(--line);color:var(--ink);border:0;border-radius:8px;padding:4px 8px}
+.stats div{border:1px solid var(--line);border-radius:14px;background:#0b0b1ccc;padding:10px;text-align:center}
+.stats b{color:var(--accent)}
+#week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#week button{padding:6px 0;min-height:52px;font-size:.8rem;color:var(--mute);line-height:1.2}
+#week button.plan{border-color:var(--deep);color:var(--ink)}
+#week button.done{background:linear-gradient(160deg,#7c3aed,#4338ca);color:#fff;border-color:#a78bfa}
+#week button[aria-pressed=true]{outline:2px solid #fff;outline-offset:1px}
+#week b{display:block;font-size:1rem}
+.check{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Strength and steps</h1><p class="mute" id="status">Saved on this phone only.</p></header>
+
+<section aria-label="This week">
+<h2 id="phaseName">Phase 1</h2>
+<div id="week" aria-label="Days this week"></div>
+<div class="stats">
+<div><b id="sW">0/3</b>workouts this week</div>
+<div><b id="sS">–</b>step goal today</div>
+<div><b id="sK">0</b>good weeks in a row</div>
+</div>
+<p class="mute">A good week is every planned workout but at most one. Miss a day and carry on. Don't stack two to catch up.</p>
+</section>
+
+<section aria-label="Log a day">
+<div class="row"><h2 style="flex:1">Log a day</h2><input type="date" id="date" aria-label="Date"></div>
+<h3 id="dayTitle"></h3>
+<p class="mute" id="dayNote"></p>
+<div id="exList"></div>
+<label class="check"><input type="checkbox" id="done"> Workout done</label>
+<div class="row">
+<label>Steps<input type="number" id="steps" inputmode="numeric" min="0"></label>
+<label>Sleep (hours)<input type="number" id="sleep" inputmode="decimal" step="0.5" min="0"></label>
+<label>Weight, lb (optional)<input type="number" id="weight" inputmode="decimal" step="0.1" min="0"></label>
+</div>
+<p class="mute">Changes save as you leave each box.</p>
+</section>
+
+<section aria-label="Progress">
+<h2>Steps, last 30 days</h2>
+<div id="chart"></div>
+<div class="row"><label>Starting daily steps (blank = average of your first 7 logged days)<input type="number" id="base" min="0"></label></div>
+<h2>Monthly max test</h2>
+<p class="mute">On day 1 and then monthly, do one clean set to near failure and record it on that date.</p>
+<div class="row">
+<label>Max push-ups<input type="number" id="push" min="0" inputmode="numeric"></label>
+<label>Max pull-ups<input type="number" id="pull" min="0" inputmode="numeric"></label>
+<label>Max dips<input type="number" id="dips" min="0" inputmode="numeric"></label>
+</div>
+<div id="tests" class="mute"></div>
+</section>
+
+<section aria-label="Roadmap">
+<h2>Roadmap</h2>
+<p class="mute">The months are targets. Move up when you pass the gate, even if that is later. </p>
+<div id="road"></div>
+<div class="row"><label style="flex-direction:row;align-items:center;gap:8px">I am training in<select id="phase"><option value="1">Phase 1</option><option value="2">Phase 2</option><option value="3">Phase 3</option><option value="4">Phase 4</option></select></label></div>
+</section>
+
+<section aria-label="Reminders and backup">
+<h2>Reminders</h2>
+<div class="row"><label>Workout time<input type="time" id="tw" value="07:00"></label><label>Walk time<input type="time" id="tk" value="18:00"></label></div>
+<button class="go" id="ics">Add reminders to my calendar</button>
+<p class="mute">Creates a calendar file with workouts, a daily walk, a Sunday check-in and a monthly max test.</p>
+<h2>Backup</h2>
+<p class="mute">Your log lives only on this phone. Save a backup now and then.</p>
+<div class="row"><button id="exp">Save backup</button><label>Restore from a backup<input type="file" id="imp" accept=".json,application/json"></label></div>
+</section>
+
+<section aria-label="Rules">
+<h2>Every workout</h2>
+<p>Warm up 5 to 10 minutes. Stop each set with about 2 good reps left. Rest about 60 to 120 seconds. When all 3 sets reach the top of the rep range with good form, move to a harder version.</p>
+<p>Every 8 weeks or so, take an easier week with 2 sets instead of 3. Stop for sharp or joint pain. Check with a doctor first if you have heart, blood pressure or joint problems, or chest pain or dizziness on effort.</p>
+<p>Sleep 7 to 9 hours. Aim for 0.7 to 1 g of protein per pound of your goal weight.</p>
+</section>
+</main>
+<script>
+const P1=[["Push-ups","3 × 8–15, hands raised if needed"],["Bodyweight rows","3 × 8–12"],["Squats","3 × 12–20"],["Glute bridges","3 × 12–20"],["Plank","3 × 20–45 sec"]];
+const U=[["Pull-ups or assisted pull-ups","3 × 5–10"],["Dips or assisted dips","3 × 6–12"],["Bodyweight rows","3 × 8–15"],["Pike push-ups","3 × 6–12"],["Push-ups","3 × 10–15"]];
+const L=[["Bulgarian split squats","3 × 8–12 per leg"],["Reverse lunges","3 × 10–15 per leg"],["Single-leg glute bridges","3 × 10–15 per leg"],["Calf raises","3 × 15–25"],["Hanging knee raises","3 × 8–15"]];
+const swap=(a,m)=>a.map(e=>m[e[0]]?[m[e[0]],e[1]]:e);
+const U3=swap(U,{"Pull-ups or assisted pull-ups":"Explosive pull-ups","Push-ups":"Decline push-ups"});
+const L3=swap(L,{"Bulgarian split squats":"Pistol squat progression","Hanging knee raises":"L-sit progression (tuck, one leg, full)"});
+const PH=[
+{n:"Foundation",when:"Jan to Mar",c:"--p1",d:"Full body Monday, Wednesday, Friday.",gate:"3 × 12 clean floor push-ups, 3 × 10 rows, 45 sec plank, no nagging pain."},
+{n:"Build muscle",when:"Apr to Jun",c:"--p2",d:"Upper body Mon and Thu, lower body and core Tue and Fri.",gate:"5 strict pull-ups and 8 dips."},
+{n:"Advanced strength",when:"Jul to Sep",c:"--p3",d:"Same split, harder versions, plus 10 minutes of skill practice after the warm-up.",gate:"8 to 10 strict pull-ups and dips before starting muscle-up practice."},
+{n:"Skills",when:"Oct to Dec",c:"--p4",d:"Muscle-up (explosive pull-up, straight-bar dips, low-bar transition), handstand (pike push-ups, wall, freestanding), front lever (tuck first).",gate:"These are stretch goals. The front lever often takes 1 to 2 years."}];
+const $=i=>document.getElementById(i);
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=s=>new Date(s+"T12:00:00");
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+let days={},cfg={},sel=iso(new Date());
+const phase=()=>+cfg.phase||1;
+function plan(ds){const w=parse(ds).getDay(),p=phase();
+ if(p===1)return [1,3,5].includes(w)?["Full body",P1]:null;
+ if(w===1||w===4)return ["Upper body",p>2?U3:U];
+ if(w===2||w===5)return ["Lower body and core",p>2?L3:L];return null}
+function baseline(){if(+cfg.base>0)return +cfg.base;const v=Object.keys(days).sort().filter(k=>days[k].steps>0).slice(0,7).map(k=>+days[k].steps);return v.length>=7?Math.round(v.reduce((a,b)=>a+b)/7/100)*100:0}
+function goal(ds){const b=baseline();if(!b)return 0;const wk=Math.max(0,Math.floor((parse(ds)-parse(cfg.start))/6048e5));return Math.min(b+500*(1+Math.floor(wk/2)),Math.max(8000,b+1000))}
+const monday=d=>add(d,-((d.getDay()+6)%7));
+function weekCount(m){let n=0;for(let i=0;i<7;i++)if(days[iso(add(m,i))]?.done)n++;return n}
+function renderWeek(){const box=$("week"),m=monday(parse(sel));box.textContent="";
+ for(let i=0;i<7;i++){const d=add(m,i),k=iso(d),b=document.createElement("button"),n=document.createElement("b");
+  b.className=days[k]?.done?"done":k>=cfg.start&&plan(k)?"plan":"";b.setAttribute("aria-pressed",k===sel);
+  b.setAttribute("aria-label",d.toDateString()+(days[k]?.done?", done":plan(k)?", workout day":", rest day"));
+  n.textContent=d.getDate();b.append("MTWTFSS"[i],n);b.onclick=()=>{sel=k;renderDay()};box.append(b)}}
+function renderStats(){renderWeek();const need=phase()===1?3:4,now=new Date(),m=monday(now);
+ $("phaseName").textContent="Phase "+phase()+": "+PH[phase()-1].n;$("phaseName").style.color="var("+PH[phase()-1].c+")";
+ $("sW").textContent=weekCount(m)+"/"+need;const g=goal(iso(now));$("sS").textContent=g?g.toLocaleString():"log 7 days";$("sS").style.fontSize=g?"":"1.2rem";
+ let k=weekCount(m)>=need-1?1:0;for(let i=1;i<53;i++){if(weekCount(add(m,-7*i))>=need-1)k++;else break}$("sK").textContent=k}
+const fields=["steps","sleep","weight","push","pull","dips"];
+function renderDay(){renderWeek();const p=plan(sel),d=days[sel]||{};$("date").value=sel;
+ $("dayTitle").textContent=p?p[0]:"Walk and recover";
+ $("dayNote").textContent=p?"Type your reps for each set, for example 12, 11, 10.":"No strength work planned. Get your steps in.";
+ const box=$("exList");box.textContent="";
+ (p?p[1]:[]).forEach((e,i)=>{const r=document.createElement("div");r.className="ex";const t=document.createElement("div");t.textContent=e[0];const s=document.createElement("small");s.textContent=e[1];t.append(s);
+  const inp=document.createElement("input");inp.id="ex"+i;inp.setAttribute("aria-label",e[0]+" reps");inp.value=d.sets?.[e[0]]||"";
+  inp.onchange=()=>save(sel,{sets:{...(days[sel]?.sets||{}),[e[0]]:inp.value.slice(0,40)}});r.append(t,inp);box.append(r)});
+ $("done").checked=!!d.done;fields.forEach(f=>{if(document.activeElement!==$(f))$(f).value=d[f]??""})}
+function renderChart(){const end=new Date(),W=600,H=170,v=[];for(let i=29;i>=0;i--){const d=add(end,-i);v.push([d,+days[iso(d)]?.steps||0,goal(iso(d))])}
+ if(!v.some(x=>x[1])){$("chart").textContent="Your step bars appear here after you log a day.";return}
+ const max=Math.ceil(Math.max(...v.map(x=>Math.max(x[1],x[2])))/2000)*2000,y=n=>145-n/max*130,bw=(W-40)/30;let s="";
+ [0,max/2,max].forEach(n=>s+=`<line x1="40" x2="${W}" y1="${y(n)}" y2="${y(n)}" stroke="var(--line)"/><text x="0" y="${y(n)+4}">${n/1000}k</text>`);
+ v.forEach((x,i)=>{if(x[1])s+=`<rect x="${40+i*bw+2}" y="${y(x[1])}" width="${bw-4}" height="${145-y(x[1])}" fill="var(--accent)" opacity="${x[1]>=x[2]?1:.45}"/>`;if(x[2])s+=`<line x1="${40+i*bw}" x2="${40+(i+1)*bw}" y1="${y(x[2])}" y2="${y(x[2])}" stroke="var(--ink)" stroke-width="2"/>`});
+ const f=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+ $("chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily steps for the last 30 days">${s}<text x="40" y="164">${f(v[0][0])}</text><text x="${W}" y="164" text-anchor="end">${f(v[29][0])}</text></svg><p class="mute">Line is the goal. Solid bars met it.</p>`}
+function renderTests(){const box=$("tests");box.textContent="";Object.keys(days).sort().forEach(k=>{const d=days[k],t=[["push","push-ups"],["pull","pull-ups"],["dips","dips"]].filter(a=>d[a[0]]!=null).map(a=>Number(d[a[0]])+" "+a[1]);if(t.length){const p=document.createElement("p");p.textContent=parse(k).toLocaleDateString("en-US",{month:"short",day:"numeric"})+": "+t.join(", ");box.append(p)}})}
+function renderRoad(){const box=$("road");box.textContent="";PH.forEach((p,i)=>{const d=document.createElement("details");d.style.setProperty("--c","var("+p.c+")");d.open=i+1===phase();
+ const s=document.createElement("summary");s.textContent=`Phase ${i+1}: ${p.n} (${p.when})`;const a=document.createElement("p");a.textContent=p.d;
+ const g=document.createElement("p");g.className="mute";g.textContent=(i<3?"Gate to move on: ":"")+p.gate;
+ const w=document.createElement("p");w.className="mute";w.textContent="Walking: "+["learn your average, then add 500 steps a day every 2 weeks.","keep building toward 7,000 to 8,000 a day.","hold 8,000 and add one longer weekend walk of 45 minutes.","hold 8,000 or more, with brisk walking totalling 150 minutes a week."][i];d.append(s,a,w,g);box.append(d)});$("phase").value=phase()}
+function renderAll(){renderStats();renderDay();renderChart();renderTests()}
+function store(){try{localStorage.setItem("plan2027",JSON.stringify({days,cfg}));$("status").textContent="Saved on this phone."}catch{$("status").textContent="Couldn't save. Turn off private browsing and free up some storage."}}
+function save(k,patch){const d={...(days[k]||{}),...patch};Object.keys(d).forEach(x=>d[x]==null&&delete d[x]);days[k]=d;store();renderStats();renderChart();renderTests()}
+$("date").onchange=e=>{if(e.target.value){sel=e.target.value;renderDay()}};
+$("done").onchange=e=>save(sel,{done:e.target.checked});
+fields.forEach(f=>$(f).onchange=e=>save(sel,{[f]:e.target.value===""?null:Number(e.target.value)}));
+function setCfg(p){cfg={...cfg,...p};store();renderRoad();renderAll()}
+$("base").onchange=e=>setCfg({base:Number(e.target.value)||0});
+$("phase").onchange=e=>setCfg({phase:Number(e.target.value)});
+function ics(){const tw=($("tw").value||"07:00").replace(":",""),tk=($("tk").value||"18:00").replace(":",""),now=new Date(),D=["SU","MO","TU","WE","TH","FR","SA"];
+ const day=d=>iso(d).replaceAll("-",""),next=ok=>{let d=now;while(!ok(d))d=add(d,1);return d};
+ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//plan2027//EN"];
+ const ev=(id,d,t,rule,title,len)=>L.push("BEGIN:VEVENT","UID:"+id+"@plan2027","DTSTAMP:"+day(now)+"T000000Z","DTSTART:"+day(d)+"T"+t+"00","DURATION:"+len,"RRULE:"+rule,"SUMMARY:"+title,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+title,"TRIGGER:-PT10M","END:VALARM","END:VEVENT");
+ const by=phase()===1?["MO","WE","FR"]:["MO","TU","TH","FR"],until=";UNTIL="+day(add(now,365))+"T235959";
+ ev("p1",next(d=>by.includes(D[d.getDay()])),tw,"FREQ=WEEKLY;BYDAY="+by+until,"Workout","PT45M");
+ ev("walk",now,tk,"FREQ=DAILY"+until,"Walk and log your steps","PT30M");
+ ev("week",next(d=>d.getDay()===0),"1900","FREQ=WEEKLY;BYDAY=SU"+until,"Weekly check-in","PT15M");
+ ev("max",next(d=>d.getDate()===1),"1000","FREQ=MONTHLY;BYMONTHDAY=1;COUNT=12","Max test: push-ups\\, pull-ups\\, dips","PT20M");
+ L.push("END:VCALENDAR");return L.join("\r\n")+"\r\n"}
+function download(name,type,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+$("ics").onclick=()=>download("workout-reminders.ics","text/calendar",ics());
+$("exp").onclick=()=>download("workout-backup-"+iso(new Date())+".json","application/json",JSON.stringify({days,cfg}));
+$("imp").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(typeof o.days!=="object"||!o.days)throw 0;days={...days,...o.days};cfg={...cfg,...o.cfg};store();load();$("status").textContent="Backup restored."}catch{$("status").textContent="That file isn't a backup from this app."}e.target.value=""};
+["tw","tk"].forEach(i=>$(i).onchange=()=>setCfg({[i]:$(i).value}));
+function load(){$("base").value=cfg.base||"";["tw","tk"].forEach(i=>{if(cfg[i])$(i).value=cfg[i]});renderRoad();renderAll()}
+try{const o=JSON.parse(localStorage.getItem("plan2027"))||{};days=o.days||{};cfg=o.cfg||{}}catch{}
+if(!cfg.start){cfg.start=iso(new Date());store()}
+load();
+navigator.storage?.persist?.();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
